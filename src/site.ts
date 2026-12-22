@@ -13,6 +13,7 @@ export function renderIndexHtml(manifest: Manifest): string {
   <title>newapi-pricing — LLM Pricing Feed</title>
   <style>
     :root {
+      color-scheme: light;
       --bg: #fafaf9;
       --surface: #ffffff;
       --surface-subtle: #f5f5f4;
@@ -41,6 +42,7 @@ export function renderIndexHtml(manifest: Manifest): string {
     }
 
     html[data-theme="dark"] {
+      color-scheme: dark;
       --bg: #0c0c0d;
       --surface: #141416;
       --surface-subtle: #1b1b1e;
@@ -325,19 +327,20 @@ export function renderIndexHtml(manifest: Manifest): string {
 
     .search-box input {
       width: 100%;
-      padding: 9px 38px 9px 12px;
+      height: 38px;
+      padding: 0 38px 0 12px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
       color: var(--text);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       outline: none;
       box-shadow: var(--shadow-sm);
       transition: border-color 0.15s ease;
     }
 
     .search-box input:focus,
-    select:focus {
+    .select-wrap select:focus {
       border-color: var(--text);
     }
 
@@ -356,20 +359,58 @@ export function renderIndexHtml(manifest: Manifest): string {
       pointer-events: none;
     }
 
-    select {
-      padding: 9px 12px;
+    .select-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .select-wrap select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      height: 38px;
+      min-width: 172px;
+      padding: 0 34px 0 12px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
       color: var(--text);
+      font-family: var(--sans);
       font-size: 0.86rem;
+      font-weight: 500;
+      line-height: 1;
       outline: none;
       box-shadow: var(--shadow-sm);
       cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .select-wrap select:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .select-wrap select option {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+      pointer-events: none;
     }
 
     .seg-group {
       display: inline-flex;
+      align-items: center;
+      height: 38px;
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -378,10 +419,11 @@ export function renderIndexHtml(manifest: Manifest): string {
     }
 
     .seg-btn {
+      height: 30px;
       background: transparent;
       border: none;
       border-radius: 6px;
-      padding: 5px 10px;
+      padding: 0 10px;
       font-size: 0.78rem;
       font-weight: 500;
       color: var(--muted);
@@ -607,7 +649,12 @@ export function renderIndexHtml(manifest: Manifest): string {
         <input id="q" type="search" placeholder="Search models, e.g. claude-opus-5-6, gpt-5.6, gemini..." />
         <span class="search-kbd">/</span>
       </div>
-      <select id="provider"><option value="">All Providers</option></select>
+      <div class="select-wrap">
+        <select id="provider" aria-label="Filter by provider"><option value="">All Providers</option></select>
+        <svg class="select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 6.5L8 10l3.5-3.5" />
+        </svg>
+      </div>
       <div class="seg-group" id="source-tabs" role="tablist">
         <button class="seg-btn active" data-source="">All</button>
         <button class="seg-btn" data-source="models.dev">models.dev</button>
