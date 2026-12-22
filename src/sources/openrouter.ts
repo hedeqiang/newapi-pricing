@@ -38,6 +38,7 @@ interface RawOpenRouterPricing {
 interface RawOpenRouterModel {
   id: string;
   name?: string;
+  created?: number;
   context_length?: number;
   top_provider?: {
     max_completion_tokens?: number | null;
@@ -165,6 +166,11 @@ export async function fetchOpenRouter(
 
       if (!isExpressibleCost(cost)) continue;
 
+      const releaseDate =
+        typeof m.created === "number" && Number.isFinite(m.created) && m.created > 0
+          ? new Date(m.created * 1000).toISOString().slice(0, 10)
+          : undefined;
+
       candidates.push({
         id: modelId,
         provider: providerId,
@@ -183,6 +189,7 @@ export async function fetchOpenRouter(
           m.top_provider.max_completion_tokens > 0
             ? m.top_provider.max_completion_tokens
             : undefined,
+        releaseDate,
       });
     }
 

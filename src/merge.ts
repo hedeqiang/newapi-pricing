@@ -98,6 +98,23 @@ function enrichMissingFields(
   return changed;
 }
 
+function releaseDateSortKey(date?: string): string {
+  if (!date) return "";
+  // Pad YYYY-MM to YYYY-MM-00 so YYYY-MM-DD sorts cleanly above YYYY-MM of same month
+  return date.length === 7 ? `${date}-00` : date;
+}
+
+function compareByReleaseDateDesc(a: NormalizedModel, b: NormalizedModel): number {
+  const ka = releaseDateSortKey(a.releaseDate);
+  const kb = releaseDateSortKey(b.releaseDate);
+  if (ka !== kb) {
+    if (!ka) return 1;
+    if (!kb) return -1;
+    return kb.localeCompare(ka);
+  }
+  return a.id.localeCompare(b.id);
+}
+
 export interface MergeResult {
   models: NormalizedModel[];
   byProvider: Map<string, NormalizedModel[]>;
@@ -148,6 +165,7 @@ export function mergeAndCompile(
           cost: ov.cost ?? { currency: "USD" },
           contextWindow: ov.contextWindow,
           maxOutput: ov.maxOutput,
+          releaseDate: ov.releaseDate,
           billingExpr: ov.billingExpr,
         },
       ]);
@@ -172,9 +190,12 @@ export function mergeAndCompile(
 
     const enrichedBy = new Set<PriceSource>();
 
-    // Enrich missing cache/tier metadata from lower-priority sources when base prices match
+    // Enrich missing cache/tier metadata and releaseDate from lower-priority sources
     for (let i = 1; i < list.length; i++) {
       const alt = list[i]!;
+      if (!winner.releaseDate && alt.releaseDate) {
+        winner.releaseDate = alt.releaseDate;
+      }
       if (alt.source !== winner.source && enrichMissingFields(winner, alt)) {
         enrichedBy.add(alt.source);
       }
@@ -191,6 +212,7 @@ export function mergeAndCompile(
       if (ov.name) winner.name = ov.name;
       if (ov.contextWindow !== undefined) winner.contextWindow = ov.contextWindow;
       if (ov.maxOutput !== undefined) winner.maxOutput = ov.maxOutput;
+      if (ov.releaseDate !== undefined) winner.releaseDate = ov.releaseDate;
       if (ov.cost) {
         // If override declares a different currency, replace wholesale; otherwise merge fields
         if (ov.cost.currency && ov.cost.currency.toUpperCase() !== "USD") {
@@ -249,6 +271,7 @@ export function mergeAndCompile(
       cost: usdCost,
       ...(winner.contextWindow ? { contextWindow: winner.contextWindow } : {}),
       ...(winner.maxOutput ? { maxOutput: winner.maxOutput } : {}),
+      ...(winner.releaseDate ? { releaseDate: winner.releaseDate } : {}),
       billingMode: "tiered_expr",
       billingExpr,
     };
@@ -261,6 +284,11 @@ export function mergeAndCompile(
     } else {
       byProvider.set(winner.provider, [item]);
     }
+  }
+
+  normalized.sort(compareByReleaseDateDesc);
+  for (const list of byProvider.values()) {
+    list.sort(compareByReleaseDateDesc);
   }
 
   return { models: normalized, byProvider, warnings, enrichedCount };

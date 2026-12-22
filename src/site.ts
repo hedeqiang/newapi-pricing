@@ -729,6 +729,18 @@ export function renderIndexHtml(manifest: Manifest): string {
           <path d="M4.5 6.5L8 10l3.5-3.5" />
         </svg>
       </div>
+      <div class="select-wrap">
+        <select id="sort" aria-label="Sort models">
+          <option value="date-desc">Newest first</option>
+          <option value="date-asc">Oldest first</option>
+          <option value="name-asc">Name A–Z</option>
+          <option value="price-asc">Input Price ↑</option>
+          <option value="price-desc">Input Price ↓</option>
+        </select>
+        <svg class="select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 6.5L8 10l3.5-3.5" />
+        </svg>
+      </div>
       <div class="seg-group" id="source-tabs" role="tablist">
         <button class="seg-btn active" data-source="">All</button>
         <button class="seg-btn" data-source="models.dev">models.dev</button>
@@ -748,6 +760,7 @@ export function renderIndexHtml(manifest: Manifest): string {
         <thead>
           <tr>
             <th>Model ID</th>
+            <th>Released</th>
             <th>Provider</th>
             <th>Source</th>
             <th>Input</th>
@@ -756,7 +769,7 @@ export function renderIndexHtml(manifest: Manifest): string {
             <th>NewAPI billing_expr</th>
           </tr>
         </thead>
-        <tbody id="rows"><tr><td colspan="7" class="empty">Loading api/prices.json...</td></tr></tbody>
+        <tbody id="rows"><tr><td colspan="8" class="empty">Loading api/prices.json...</td></tr></tbody>
       </table>
       <div class="load-more-wrap" id="load-more-wrap" style="display:none;">
         <button class="copy-btn secondary" id="load-more" type="button">Show all models</button>
@@ -837,6 +850,7 @@ export function renderIndexHtml(manifest: Manifest): string {
 
     const qEl = document.getElementById("q");
     const provEl = document.getElementById("provider");
+    const sortEl = document.getElementById("sort");
     const rowsEl = document.getElementById("rows");
     const countEl = document.getElementById("result-count");
     const loadMoreWrap = document.getElementById("load-more-wrap");
@@ -871,9 +885,12 @@ export function renderIndexHtml(manifest: Manifest): string {
       showToast("Expression copied: " + btn.dataset.id);
     });
 
+    const dateKey = (d) => (!d ? "" : d.length === 7 ? d + "-00" : d);
+
     function render() {
       const q = qEl.value.trim().toLowerCase();
       const prov = provEl.value;
+      const sortMode = sortEl.value;
       const filtered = allModels.filter((m) => {
         if (prov && m.provider !== prov) return false;
         if (activeSource && m.source !== activeSource) return false;
@@ -881,10 +898,32 @@ export function renderIndexHtml(manifest: Manifest): string {
         return true;
       });
 
+      filtered.sort((a, b) => {
+        if (sortMode === "name-asc") return a.id.localeCompare(b.id);
+        if (sortMode === "price-asc" || sortMode === "price-desc") {
+          const pa = typeof a.cost?.input === "number" ? a.cost.input : Infinity;
+          const pb = typeof b.cost?.input === "number" ? b.cost.input : Infinity;
+          if (pa !== pb) {
+            if (pa === Infinity) return 1;
+            if (pb === Infinity) return -1;
+            return sortMode === "price-asc" ? pa - pb : pb - pa;
+          }
+          return a.id.localeCompare(b.id);
+        }
+        const ka = dateKey(a.releaseDate);
+        const kb = dateKey(b.releaseDate);
+        if (ka !== kb) {
+          if (!ka) return 1;
+          if (!kb) return -1;
+          return sortMode === "date-asc" ? ka.localeCompare(kb) : kb.localeCompare(ka);
+        }
+        return a.id.localeCompare(b.id);
+      });
+
       countEl.textContent = "Showing " + Math.min(filtered.length, showLimit) + " of " + filtered.length + " models";
 
       if (!filtered.length) {
-        rowsEl.innerHTML = '<tr><td colspan="7" class="empty">No matching models.</td></tr>';
+        rowsEl.innerHTML = '<tr><td colspan="8" class="empty">No matching models.</td></tr>';
         loadMoreWrap.style.display = "none";
         return;
       }
@@ -898,6 +937,7 @@ export function renderIndexHtml(manifest: Manifest): string {
         const enriched = m.enrichedBy ? " +" + m.enrichedBy.join(",") : "";
         return "<tr>" +
           '<td class="model-id">' + esc(m.id) + "</td>" +
+          '<td class="num">' + esc(m.releaseDate || "—") + "</td>" +
           '<td class="provider-cell">' + esc(m.provider) + "</td>" +
           '<td><span class="badge ' + badgeClass(m.source) + '">' + esc(m.source + enriched) + "</span></td>" +
           '<td class="num">' + fmt(c.input) + "</td>" +
@@ -934,6 +974,7 @@ export function renderIndexHtml(manifest: Manifest): string {
 
     qEl.addEventListener("input", () => { showLimit = 150; render(); });
     provEl.addEventListener("change", () => { showLimit = 150; render(); });
+    sortEl.addEventListener("change", () => { showLimit = 150; render(); });
   </script>
 </body>
 </html>

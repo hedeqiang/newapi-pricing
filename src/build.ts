@@ -21,7 +21,8 @@ const DIST_DIR = join(ROOT, "dist");
 function buildRatioConfig(models: NormalizedModel[]): NewApiRatioConfig {
   const billing_mode: Record<string, "tiered_expr"> = {};
   const billing_expr: Record<string, string> = {};
-  for (const m of models) {
+  const sorted = [...models].sort((a, b) => a.id.localeCompare(b.id));
+  for (const m of sorted) {
     billing_mode[m.id] = m.billingMode;
     billing_expr[m.id] = m.billingExpr;
   }

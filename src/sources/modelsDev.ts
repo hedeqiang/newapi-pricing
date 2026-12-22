@@ -41,6 +41,8 @@ interface RawModelsDevCost {
 interface RawModelsDevModel {
   id?: string;
   name?: string;
+  release_date?: string;
+  last_updated?: string;
   cost?: RawModelsDevCost;
   limit?: {
     context?: number;
@@ -141,6 +143,12 @@ export async function fetchModelsDev(
         const cost = parseCost(model.cost);
         if (!isExpressibleCost(cost)) continue;
 
+        const rawDate = model.release_date ?? model.last_updated;
+        const releaseDate =
+          typeof rawDate === "string" && /^\d{4}-\d{2}(-\d{2})?$/.test(rawDate.trim())
+            ? rawDate.trim()
+            : undefined;
+
         candidates.push({
           id: modelId,
           provider: providerId,
@@ -152,6 +160,7 @@ export async function fetchModelsDev(
           cost,
           contextWindow: toFiniteNonNeg(model.limit?.context),
           maxOutput: toFiniteNonNeg(model.limit?.output),
+          releaseDate,
         });
       }
     }

@@ -72,6 +72,7 @@ export interface OverrideEntry {
   billingExpr?: string;
   contextWindow?: number;
   maxOutput?: number;
+  releaseDate?: string;
   notes?: string;
 }
 
@@ -90,6 +91,7 @@ export interface SourceModelCandidate {
   cost: CostSpec;
   contextWindow?: number;
   maxOutput?: number;
+  releaseDate?: string;
   billingExpr?: string;
 }
 
@@ -103,6 +105,7 @@ export interface NormalizedModel {
   cost: CostSpec;
   contextWindow?: number;
   maxOutput?: number;
+  releaseDate?: string;
   billingMode: "tiered_expr";
   billingExpr: string;
 }

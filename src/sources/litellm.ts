@@ -47,6 +47,26 @@ function nonNeg(v: unknown): number | undefined {
   return typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : undefined;
 }
 
+/**
+ * Extracts a YYYY-MM-DD release date from common versioned model ID suffixes
+ * such as `-2025-08-07`, `-20260205`, or `-260215`.
+ */
+export function inferReleaseDateFromId(modelId: string): string | undefined {
+  const iso = modelId.match(/(?:^|[-_])(20[2-3]\d)-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(?:$|[-_])/);
+  if (iso) {
+    return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  }
+  const compact8 = modelId.match(/(?:^|[-_])(20[2-3]\d)(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:$|[-_])/);
+  if (compact8) {
+    return `${compact8[1]}-${compact8[2]}-${compact8[3]}`;
+  }
+  const compact6 = modelId.match(/(?:^|[-_])(2[3-9])(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?:$|[-_])/);
+  if (compact6) {
+    return `20${compact6[1]}-${compact6[2]}-${compact6[3]}`;
+  }
+  return undefined;
+}
+
 export async function fetchLiteLlm(
   catalog: ProvidersCatalog,
   options: { offline?: boolean }
@@ -169,6 +189,7 @@ export async function fetchLiteLlm(
         cost,
         contextWindow: nonNeg(entry.max_input_tokens),
         maxOutput: nonNeg(entry.max_output_tokens ?? entry.max_tokens),
+        releaseDate: inferReleaseDateFromId(rawId),
       });
     }
 
