@@ -2,8 +2,8 @@ name: Sync Pricing & Deploy Pages
 
 on:
   schedule:
-    # Sync upstream sources every hour
-    - cron: "0 * * * *"
+    # Sync upstream sources hourly at an off-peak minute to avoid top-of-hour GitHub Actions queue drops
+    - cron: "23 * * * *"
   push:
     branches: ["main"]
   workflow_dispatch:
