@@ -1,0 +1,91 @@
+name: Sync Pricing & Deploy Pages
+
+on:
+  schedule:
+    # Sync upstream sources every hour
+    - cron: "0 * * * *"
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-deploy"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck & Unit Tests
+        run: npm run typecheck && npm test
+
+      - name: Build pricing feed
+        run: npm run build
+
+      - name: Validate outputs
+        run: npm run validate
+
+      - name: Write build summary
+        run: |
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("dist/api/manifest.json", "utf8"));
+            const r = JSON.parse(fs.readFileSync("dist/api/newapi/ratio_config-v1-base.json", "utf8"));
+            const lines = [
+              "## newapi-pricing Build Summary",
+              "",
+              `- **Generated At**: \`${m.generatedAt}\``,
+              `- **Total Models**: **${m.stats.totalModels}** across **${m.stats.providers}** providers`,
+              `- **Enriched Models**: ${m.stats.enrichedModels}`,
+              `- **Hash**: \`${m.hash.slice(0, 12)}\``,
+              "",
+              "### Sources",
+              "| Source | Status | Accepted / Raw | Time |",
+              "| --- | --- | --- | --- |",
+              ...m.sources.map(s => `| ${s.source} | ${s.ok ? "✅ OK" : "❌ Failed"} | ${s.acceptedCount} / ${s.rawCount} | ${s.durationMs}ms |`),
+              "",
+              "### Sample Flagship Models",
+              "| Model | NewAPI `billing_expr` |",
+              "| --- | --- |",
+              ...["claude-opus-5-6", "claude-sonnet-5-6", "gpt-5.6", "gemini-2.5-pro", "deepseek-chat"]
+                .filter(id => r.data.billing_expr[id])
+                .map(id => `| \`${id}\` | \`${r.data.billing_expr[id]}\` |`),
+            ];
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+          '
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

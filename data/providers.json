@@ -1,0 +1,189 @@
+{
+  "$comment": "Native first-party provider catalog and cross-source mapping rules.",
+  "version": 1,
+  "exchangeRates": {
+    "CNY": 7.3,
+    "EUR": 0.92
+  },
+  "providers": {
+    "openai": {
+      "priority": 30,
+      "cacheWrite12h": 2.5,
+      "openrouterPrefix": "openai",
+      "litellmProviders": ["openai"]
+    },
+    "anthropic": {
+      "priority": 30,
+      "cacheWrite1h": 2,
+      "openrouterPrefix": "anthropic",
+      "litellmProviders": ["anthropic"]
+    },
+    "google": {
+      "priority": 30,
+      "openrouterPrefix": "google",
+      "litellmProviders": ["gemini"]
+    },
+    "xai": {
+      "priority": 30,
+      "openrouterPrefix": "x-ai",
+      "litellmProviders": ["xai"]
+    },
+    "deepseek": {
+      "priority": 30,
+      "openrouterPrefix": "deepseek",
+      "litellmProviders": ["deepseek"]
+    },
+    "mistral": {
+      "priority": 30,
+      "excludeModels": ["^deepseek", "^zai-glm"],
+      "openrouterPrefix": "mistralai",
+      "litellmProviders": ["mistral"]
+    },
+    "cohere": {
+      "priority": 30,
+      "openrouterPrefix": "cohere",
+      "litellmProviders": ["cohere", "cohere_chat"]
+    },
+    "perplexity": {
+      "priority": 30,
+      "openrouterPrefix": "perplexity",
+      "litellmProviders": ["perplexity"]
+    },
+    "meta": {
+      "priority": 30,
+      "openrouterPrefix": "meta-llama"
+    },
+    "alibaba": {
+      "priority": 30,
+      "excludeModels": [
+        "^deepseek",
+        "^glm",
+        "^kimi",
+        "^llama",
+        "^meta-llama",
+        "^minimax",
+        "^moonshot",
+        "^abab",
+        "^[^/]+/"
+      ],
+      "thinkingToggle": { "param": "enable_thinking", "value": true },
+      "openrouterPrefix": "qwen",
+      "litellmProviders": ["dashscope"]
+    },
+    "alibaba-cn": {
+      "priority": 20,
+      "owner": "alibaba",
+      "currency": "CNY",
+      "excludeModels": [
+        "^deepseek",
+        "^glm",
+        "^kimi",
+        "^llama",
+        "^meta-llama",
+        "^minimax",
+        "^moonshot",
+        "^abab",
+        "^[^/]+/"
+      ],
+      "thinkingToggle": { "param": "enable_thinking", "value": true }
+    },
+    "moonshotai": {
+      "priority": 25,
+      "cacheWrite1h": 2,
+      "openrouterPrefix": "moonshotai",
+      "litellmProviders": ["moonshot"]
+    },
+    "moonshotai-cn": {
+      "priority": 15,
+      "owner": "moonshotai",
+      "currency": "CNY",
+      "cacheWrite1h": 2
+    },
+    "zai": {
+      "priority": 25,
+      "owner": "zhipuai",
+      "openrouterPrefix": "z-ai",
+      "litellmProviders": ["zai"]
+    },
+    "zhipuai": {
+      "priority": 15,
+      "currency": "CNY"
+    },
+    "minimax": {
+      "priority": 25,
+      "openrouterPrefix": "minimax",
+      "litellmProviders": ["minimax"]
+    },
+    "minimax-cn": {
+      "priority": 15,
+      "owner": "minimax",
+      "currency": "CNY"
+    },
+    "stepfun-ai": {
+      "priority": 25,
+      "owner": "stepfun"
+    },
+    "stepfun": {
+      "priority": 15,
+      "currency": "CNY"
+    },
+    "xiaomi": {
+      "priority": 20
+    },
+    "volcengine": {
+      "priority": 20,
+      "owner": "bytedance-seed",
+      "currency": "CNY",
+      "excludeModels": ["^deepseek", "^kimi", "^glm"]
+    },
+    "tencent-tokenhub": {
+      "priority": 20,
+      "owner": "tencent",
+      "currency": "CNY",
+      "excludeModels": ["^deepseek", "^kimi", "^glm", "^minimax", "^qwen"]
+    },
+    "sensenova": {
+      "priority": 10,
+      "currency": "CNY"
+    },
+    "longcat": {
+      "priority": 10,
+      "owner": "meituan"
+    },
+    "bailing": {
+      "priority": 10,
+      "owner": "inclusionai",
+      "currency": "CNY"
+    },
+    "nova": {
+      "priority": 20,
+      "owner": "amazon",
+      "openrouterPrefix": "amazon"
+    },
+    "upstage": {
+      "priority": 10
+    },
+    "sarvam": {
+      "priority": 10
+    },
+    "sakana": {
+      "priority": 10
+    },
+    "thinkingmachines": {
+      "priority": 10
+    },
+    "poolside": {
+      "priority": 10
+    },
+    "inception": {
+      "priority": 10
+    },
+    "morph": {
+      "priority": 10
+    },
+    "arcee": {
+      "priority": 10,
+      "owner": "arcee-ai"
+    }
+  }
+}

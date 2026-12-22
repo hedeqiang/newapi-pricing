@@ -1,0 +1,4 @@
+{
+  "$comment": "Highest-priority manual overrides. Edit this file to immediately pin, add, or patch any model price without waiting for upstream registries. Supports structured `cost` (USD per 1M tokens) or a raw `billingExpr` string.",
+  "models": {}
+}

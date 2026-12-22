@@ -1,0 +1,23 @@
+{
+  "name": "newapi-pricing",
+  "version": "1.0.0",
+  "description": "High-frequency multi-source LLM pricing feed for NewAPI (models.dev + OpenRouter + LiteLLM + local overrides)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsx src/build.ts",
+    "build:offline": "tsx src/build.ts --offline",
+    "validate": "tsx src/validate.ts",
+    "test": "node --import tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist .cache"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
