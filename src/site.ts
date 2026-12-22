@@ -10,119 +10,458 @@ export function renderIndexHtml(manifest: Manifest): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>newapi-pricing — High-Frequency Multi-Source LLM Pricing Feed</title>
+  <title>newapi-pricing — LLM Pricing Feed</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --surface: #131722;
-      --surface-2: #1a2030;
-      --border: #252d40;
-      --text: #e6ebf5;
-      --muted: #8e9bb5;
-      --accent: #60a5fa;
-      --green: #34d399;
-      --amber: #fbbf24;
-      --purple: #c084fc;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --bg: #fafaf9;
+      --surface: #ffffff;
+      --surface-subtle: #f5f5f4;
+      --surface-hover: #f0efed;
+      --border: #e7e5e4;
+      --border-strong: #d6d3d1;
+      --text: #18181b;
+      --text-secondary: #52525b;
+      --muted: #71717a;
+      --btn-bg: #18181b;
+      --btn-text: #fafaf9;
+      --btn-hover: #27272a;
+      --live: #16a34a;
+      --live-ring: rgba(22, 163, 74, 0.18);
+      --badge-models-bg: #f4f4f5;
+      --badge-models-fg: #3f3f46;
+      --badge-or-bg: #fef3c7;
+      --badge-or-fg: #92400e;
+      --badge-ll-bg: #ffedd5;
+      --badge-ll-fg: #9a3412;
+      --badge-ov-bg: #dcfce7;
+      --badge-ov-fg: #166534;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #f8fafc;
-        --surface: #ffffff;
-        --surface-2: #f1f5f9;
-        --border: #e2e8f0;
-        --text: #0f172a;
-        --muted: #64748b;
-        --accent: #2563eb;
-        --green: #059669;
-        --amber: #d97706;
-        --purple: #7c3aed;
-      }
+
+    html[data-theme="dark"] {
+      --bg: #0c0c0d;
+      --surface: #141416;
+      --surface-subtle: #1b1b1e;
+      --surface-hover: #222226;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #f4f4f5;
+      --text-secondary: #d4d4d8;
+      --muted: #8e8e93;
+      --btn-bg: #f4f4f5;
+      --btn-text: #09090b;
+      --btn-hover: #e4e4e7;
+      --live: #22c55e;
+      --live-ring: rgba(34, 197, 94, 0.22);
+      --badge-models-bg: #27272a;
+      --badge-models-fg: #e4e4e7;
+      --badge-or-bg: rgba(245, 158, 11, 0.14);
+      --badge-or-fg: #fbbf24;
+      --badge-ll-bg: rgba(249, 115, 22, 0.14);
+      --badge-ll-fg: #fb923c;
+      --badge-ov-bg: rgba(34, 197, 94, 0.14);
+      --badge-ov-fg: #4ade80;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 20px 64px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
-    h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
-    .subtitle { color: var(--muted); margin: 4px 0 0; font-size: 0.92rem; }
-    .meta-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pill {
+
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 24px 72px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--live);
+      box-shadow: 0 0 0 3px var(--live-ring);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-strip {
+      display: inline-flex;
+      align-items: center;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.82rem;
-      color: var(--muted);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
     }
-    .pill strong { color: var(--text); }
+
+    .stat-cell {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-right: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .stat-cell:last-child { border-right: none; }
+    .stat-cell strong { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    /* Endpoints */
     .endpoints {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
       gap: 12px;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
     }
-    .card-title { font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
-    .url-row { display: flex; gap: 8px; align-items: center; }
+
+    .card.featured {
+      border-color: var(--border-strong);
+    }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card-tag {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .url-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
     .url-code {
       flex: 1;
+      min-width: 0;
       font-family: var(--mono);
-      font-size: 0.78rem;
-      background: var(--surface-2);
+      font-size: 0.76rem;
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 7px 10px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      color: var(--text);
+      color: var(--text-secondary);
       text-decoration: none;
+      transition: border-color 0.15s ease, color 0.15s ease;
     }
-    button.copy {
-      background: var(--accent);
-      color: #fff;
-      border: none;
+
+    .url-code:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    button.copy-btn {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border: 1px solid transparent;
       border-radius: 6px;
       padding: 7px 12px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      transition: opacity 0.15s ease, background 0.15s ease;
     }
-    button.copy:hover { opacity: 0.9; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    input, select {
+
+    button.copy-btn:hover { background: var(--btn-hover); }
+
+    button.copy-btn.secondary {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    button.copy-btn.secondary:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    /* Controls */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 38px 9px 12px;
       background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--text);
       border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.9rem;
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease;
     }
-    input[type="search"] { flex: 1; min-width: 240px; }
+
+    .search-box input:focus,
+    select:focus {
+      border-color: var(--text);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      pointer-events: none;
+    }
+
+    select {
+      padding: 9px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.86rem;
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .result-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Table */
     .table-wrap {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow-x: auto;
+      box-shadow: var(--shadow-sm);
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { background: var(--surface-2); color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.03em; position: sticky; top: 0; }
-    tr:last-child td { border-bottom: none; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover { background: var(--surface-hover); }
+    tbody tr:last-child td { border-bottom: none; }
+
     .mono { font-family: var(--mono); font-size: 0.8rem; }
-    .expr { max-width: 440px; word-break: break-word; color: var(--muted); }
+    .num {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: var(--text-secondary);
+    }
+
+    .model-id {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .provider-cell {
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
     .badge {
       display: inline-block;
       padding: 2px 7px;
@@ -130,63 +469,157 @@ export function renderIndexHtml(manifest: Manifest): string {
       font-size: 0.72rem;
       font-weight: 600;
       font-family: var(--mono);
+      white-space: nowrap;
     }
-    .b-models-dev { background: rgba(96, 165, 250, 0.16); color: var(--accent); }
-    .b-openrouter { background: rgba(192, 132, 252, 0.16); color: var(--purple); }
-    .b-litellm { background: rgba(251, 191, 36, 0.16); color: var(--amber); }
-    .b-override { background: rgba(52, 211, 153, 0.16); color: var(--green); }
-    .num { font-family: var(--mono); white-space: nowrap; }
-    .empty { padding: 36px; text-align: center; color: var(--muted); }
+
+    .b-models-dev { background: var(--badge-models-bg); color: var(--badge-models-fg); }
+    .b-openrouter { background: var(--badge-or-bg); color: var(--badge-or-fg); }
+    .b-litellm { background: var(--badge-ll-bg); color: var(--badge-ll-fg); }
+    .b-override { background: var(--badge-ov-bg); color: var(--badge-ov-fg); }
+
+    .expr-cell {
+      max-width: 440px;
+    }
+
+    .expr-btn {
+      display: inline-block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 3px 6px;
+      margin: -3px -6px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--muted);
+      cursor: pointer;
+      word-break: break-word;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .expr-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .empty {
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .load-more-wrap {
+      padding: 14px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      .wrap { padding: 20px 14px 56px; }
+      .stat-strip { width: 100%; justify-content: space-between; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <div>
-        <h1>newapi-pricing</h1>
-        <p class="subtitle">Multi-source LLM pricing feed for NewAPI (overrides &gt; models.dev &gt; OpenRouter &gt; LiteLLM)</p>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-row">
+          <span class="logo-mark">$</span>
+          <h1>newapi-pricing</h1>
+          <span class="live-pill"><span class="live-dot"></span>Hourly Sync</span>
+        </div>
+        <p class="subtitle">Multi-source LLM pricing feed for NewAPI &middot; overrides &gt; models.dev &gt; OpenRouter &gt; LiteLLM</p>
       </div>
-      <div class="meta-pills">
-        <span class="pill">Models: <strong id="stat-models">${totalModels}</strong></span>
-        <span class="pill">Providers: <strong id="stat-providers">${totalProviders}</strong></span>
-        <span class="pill">Updated: <strong id="stat-time">${generatedIso}</strong></span>
+      <div class="top-actions">
+        <div class="stat-strip">
+          <span class="stat-cell"><strong id="stat-models">${totalModels}</strong> models</span>
+          <span class="stat-cell"><strong id="stat-providers">${totalProviders}</strong> providers</span>
+          <span class="stat-cell">Updated <strong id="stat-time">${generatedIso}</strong></span>
+        </div>
+        <a class="icon-btn" href="https://github.com/hedeqiang/newapi-pricing" target="_blank" rel="noreferrer">GitHub</a>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme">Theme</button>
       </div>
     </header>
 
     <section class="endpoints">
+      <div class="card featured">
+        <div class="card-head">
+          <span class="card-title">NewAPI Ratio Sync</span>
+          <span class="card-tag">Recommended &middot; /api/ratio_config</span>
+        </div>
+        <div class="url-row">
+          <a class="url-code" id="url-ratio-short" href="./api/ratio_config" target="_blank">api/ratio_config</a>
+          <button class="copy-btn" data-target="url-ratio-short">Copy</button>
+        </div>
+      </div>
+
       <div class="card">
-        <div class="card-title"><span>NewAPI Ratio Sync URL (v1)</span><span>Drop-in compatible</span></div>
+        <div class="card-head">
+          <span class="card-title">BaseLLM v1 Compatible</span>
+          <span class="card-tag">ratio_config-v1-base.json</span>
+        </div>
         <div class="url-row">
           <a class="url-code" id="url-ratio" href="./api/newapi/ratio_config-v1-base.json" target="_blank">api/newapi/ratio_config-v1-base.json</a>
-          <button class="copy" data-target="url-ratio">Copy URL</button>
+          <button class="copy-btn secondary" data-target="url-ratio">Copy</button>
         </div>
       </div>
+
       <div class="card">
-        <div class="card-title"><span>Structured Prices JSON</span><span>USD / 1M tokens</span></div>
+        <div class="card-head">
+          <span class="card-title">Structured Prices JSON</span>
+          <span class="card-tag">USD / 1M tokens</span>
+        </div>
         <div class="url-row">
           <a class="url-code" id="url-prices" href="./api/prices.json" target="_blank">api/prices.json</a>
-          <button class="copy" data-target="url-prices">Copy URL</button>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-title"><span>Build Manifest</span><span>Source stats &amp; warnings</span></div>
-        <div class="url-row">
-          <a class="url-code" id="url-manifest" href="./api/manifest.json" target="_blank">api/manifest.json</a>
-          <button class="copy" data-target="url-manifest">Copy URL</button>
+          <button class="copy-btn secondary" data-target="url-prices">Copy</button>
         </div>
       </div>
     </section>
 
-    <div class="controls">
-      <input id="q" type="search" placeholder="Search model ID, e.g. claude-opus-5-6, gpt-5.6, gemini..." />
+    <div class="toolbar">
+      <div class="search-box">
+        <input id="q" type="search" placeholder="Search models, e.g. claude-opus-5-6, gpt-5.6, gemini..." />
+        <span class="search-kbd">/</span>
+      </div>
       <select id="provider"><option value="">All Providers</option></select>
-      <select id="source">
-        <option value="">All Sources</option>
-        <option value="override">override</option>
-        <option value="models.dev">models.dev</option>
-        <option value="openrouter">openrouter</option>
-        <option value="litellm">litellm</option>
-      </select>
+      <div class="seg-group" id="source-tabs" role="tablist">
+        <button class="seg-btn active" data-source="">All</button>
+        <button class="seg-btn" data-source="models.dev">models.dev</button>
+        <button class="seg-btn" data-source="openrouter">openrouter</button>
+        <button class="seg-btn" data-source="litellm">litellm</button>
+        <button class="seg-btn" data-source="override">override</button>
+      </div>
+    </div>
+
+    <div class="result-bar">
+      <span id="result-count">Loading models...</span>
+      <span>Prices in USD per 1M tokens &middot; Click any expression to copy</span>
     </div>
 
     <div class="table-wrap">
@@ -204,24 +637,65 @@ export function renderIndexHtml(manifest: Manifest): string {
         </thead>
         <tbody id="rows"><tr><td colspan="7" class="empty">Loading api/prices.json...</td></tr></tbody>
       </table>
+      <div class="load-more-wrap" id="load-more-wrap" style="display:none;">
+        <button class="copy-btn secondary" id="load-more" type="button">Show all models</button>
+      </div>
     </div>
   </div>
 
+  <div class="toast" id="toast">Copied</div>
+
   <script>
+    // Theme management (defaults to system preference, persisted in localStorage)
+    const root = document.documentElement;
+    const toggleBtn = document.getElementById("theme-toggle");
+    function applyTheme(mode) {
+      root.setAttribute("data-theme", mode);
+      toggleBtn.textContent = mode === "dark" ? "Light" : "Dark";
+    }
+    const savedTheme = localStorage.getItem("np-theme");
+    const systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(savedTheme || (systemDark ? "dark" : "light"));
+    toggleBtn.addEventListener("click", () => {
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      localStorage.setItem("np-theme", next);
+      applyTheme(next);
+    });
+
+    // Format updated timestamp locally
+    const timeEl = document.getElementById("stat-time");
+    const parsedTime = new Date(timeEl.textContent);
+    if (!Number.isNaN(parsedTime.getTime())) {
+      timeEl.title = timeEl.textContent;
+      timeEl.textContent = parsedTime.toLocaleString(undefined, {
+        month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false
+      });
+    }
+
+    // Toast helper
+    const toastEl = document.getElementById("toast");
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1400);
+    }
+
+    // Resolve absolute endpoint URLs
     const base = new URL(".", window.location.href).href;
-    for (const id of ["url-ratio", "url-prices", "url-manifest"]) {
+    for (const id of ["url-ratio-short", "url-ratio", "url-prices"]) {
       const el = document.getElementById(id);
       const abs = new URL(el.getAttribute("href"), base).href;
       el.textContent = abs;
       el.href = abs;
     }
-    document.querySelectorAll("button.copy").forEach((btn) => {
+
+    document.querySelectorAll("button[data-target]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const text = document.getElementById(btn.dataset.target).textContent;
         await navigator.clipboard.writeText(text);
-        const orig = btn.textContent;
-        btn.textContent = "Copied!";
-        setTimeout(() => (btn.textContent = orig), 1200);
+        showToast("URL copied to clipboard");
       });
     });
 
@@ -230,41 +704,87 @@ export function renderIndexHtml(manifest: Manifest): string {
     const badgeClass = (s) => "b-" + s.replace(/[^a-z0-9]/gi, "-");
 
     let allModels = [];
+    let activeSource = "";
+    let showLimit = 150;
+
     const qEl = document.getElementById("q");
     const provEl = document.getElementById("provider");
-    const srcEl = document.getElementById("source");
     const rowsEl = document.getElementById("rows");
+    const countEl = document.getElementById("result-count");
+    const loadMoreWrap = document.getElementById("load-more-wrap");
+    const loadMoreBtn = document.getElementById("load-more");
+
+    document.querySelectorAll("#source-tabs .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#source-tabs .seg-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeSource = btn.dataset.source;
+        showLimit = 150;
+        render();
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement !== qEl) {
+        e.preventDefault();
+        qEl.focus();
+      }
+    });
+
+    loadMoreBtn.addEventListener("click", () => {
+      showLimit = Infinity;
+      render();
+    });
+
+    rowsEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".expr-btn");
+      if (!btn) return;
+      await navigator.clipboard.writeText(btn.dataset.expr);
+      showToast("Expression copied: " + btn.dataset.id);
+    });
 
     function render() {
       const q = qEl.value.trim().toLowerCase();
       const prov = provEl.value;
-      const src = srcEl.value;
       const filtered = allModels.filter((m) => {
         if (prov && m.provider !== prov) return false;
-        if (src && m.source !== src) return false;
+        if (activeSource && m.source !== activeSource) return false;
         if (q && !m.id.toLowerCase().includes(q) && !m.provider.toLowerCase().includes(q)) return false;
         return true;
       });
+
+      countEl.textContent = "Showing " + Math.min(filtered.length, showLimit) + " of " + filtered.length + " models";
+
       if (!filtered.length) {
         rowsEl.innerHTML = '<tr><td colspan="7" class="empty">No matching models.</td></tr>';
+        loadMoreWrap.style.display = "none";
         return;
       }
-      rowsEl.innerHTML = filtered.slice(0, 500).map((m) => {
+
+      const slice = filtered.slice(0, showLimit);
+      rowsEl.innerHTML = slice.map((m) => {
         const c = m.cost || {};
         const cacheStr = (c.cache_read !== undefined || c.cache_write !== undefined)
           ? fmt(c.cache_read) + " / " + fmt(c.cache_write)
           : "—";
         const enriched = m.enrichedBy ? " +" + m.enrichedBy.join(",") : "";
         return "<tr>" +
-          '<td class="mono"><strong>' + esc(m.id) + "</strong></td>" +
-          "<td>" + esc(m.provider) + "</td>" +
+          '<td class="model-id">' + esc(m.id) + "</td>" +
+          '<td class="provider-cell">' + esc(m.provider) + "</td>" +
           '<td><span class="badge ' + badgeClass(m.source) + '">' + esc(m.source + enriched) + "</span></td>" +
           '<td class="num">' + fmt(c.input) + "</td>" +
           '<td class="num">' + fmt(c.output) + "</td>" +
           '<td class="num">' + cacheStr + "</td>" +
-          '<td class="mono expr">' + esc(m.billingExpr) + "</td>" +
+          '<td class="expr-cell"><button type="button" class="expr-btn" data-id="' + esc(m.id) + '" data-expr="' + esc(m.billingExpr) + '" title="Click to copy">' + esc(m.billingExpr) + "</button></td>" +
         "</tr>";
       }).join("");
+
+      if (filtered.length > showLimit) {
+        loadMoreWrap.style.display = "block";
+        loadMoreBtn.textContent = "Show all " + filtered.length + " models";
+      } else {
+        loadMoreWrap.style.display = "none";
+      }
     }
 
     fetch("./api/prices.json")
@@ -284,9 +804,8 @@ export function renderIndexHtml(manifest: Manifest): string {
         rowsEl.innerHTML = '<tr><td colspan="7" class="empty">Failed to load prices: ' + esc(err) + "</td></tr>";
       });
 
-    qEl.addEventListener("input", render);
-    provEl.addEventListener("change", render);
-    srcEl.addEventListener("change", render);
+    qEl.addEventListener("input", () => { showLimit = 150; render(); });
+    provEl.addEventListener("change", () => { showLimit = 150; render(); });
   </script>
 </body>
 </html>
