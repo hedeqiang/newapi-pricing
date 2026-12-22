@@ -1,5 +1,14 @@
 import type { Manifest } from "./types.js";
 
+export function renderFaviconSvg(): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#18181b"/>
+  <path d="M22 36.5C22 40.09 25.58 43 32 43C38.42 43 42 40.09 42 36.5C42 32.91 38.6 31.3 32 30.2C25.4 29.1 22 27.5 22 24C22 20.69 25.58 18 32 18C38.42 18 41.5 20.4 41.5 23.5" stroke="#fafaf9" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M32 12V52" stroke="#fafaf9" stroke-width="4.5" stroke-linecap="round"/>
+</svg>
+`;
+}
+
 export function renderIndexHtml(manifest: Manifest): string {
   const generatedIso = manifest.generatedAt;
   const totalModels = manifest.stats.totalModels;
@@ -11,6 +20,7 @@ export function renderIndexHtml(manifest: Manifest): string {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>newapi-pricing — LLM Pricing Feed</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <style>
     :root {
       color-scheme: light;
@@ -285,16 +295,59 @@ export function renderIndexHtml(manifest: Manifest): string {
     }
 
     button.copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       background: var(--btn-bg);
       color: var(--btn-text);
       border: 1px solid transparent;
       border-radius: 6px;
-      padding: 7px 12px;
+      padding: 7px 11px;
       font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .ico {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .footer {
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .footer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      color: var(--text);
+      text-decoration: underline;
     }
 
     button.copy-btn:hover { background: var(--btn-hover); }
@@ -328,7 +381,7 @@ export function renderIndexHtml(manifest: Manifest): string {
     .search-box input {
       width: 100%;
       height: 38px;
-      padding: 0 38px 0 12px;
+      padding: 0 38px 0 34px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -592,7 +645,11 @@ export function renderIndexHtml(manifest: Manifest): string {
     <header class="topbar">
       <div class="brand">
         <div class="brand-row">
-          <span class="logo-mark">$</span>
+          <span class="logo-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+          </span>
           <h1>newapi-pricing</h1>
           <span class="live-pill"><span class="live-dot"></span>Hourly Sync</span>
         </div>
@@ -604,8 +661,13 @@ export function renderIndexHtml(manifest: Manifest): string {
           <span class="stat-cell"><strong id="stat-providers">${totalProviders}</strong> providers</span>
           <span class="stat-cell">Updated <strong id="stat-time">${generatedIso}</strong></span>
         </div>
-        <a class="icon-btn" href="https://github.com/hedeqiang/newapi-pricing" target="_blank" rel="noreferrer">GitHub</a>
-        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme">Theme</button>
+        <a class="icon-btn" href="https://github.com/hedeqiang/newapi-pricing" target="_blank" rel="noreferrer">
+          <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+          GitHub
+        </a>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme"></button>
       </div>
     </header>
 
@@ -617,7 +679,10 @@ export function renderIndexHtml(manifest: Manifest): string {
         </div>
         <div class="url-row">
           <a class="url-code" id="url-ratio-short" href="./api/ratio_config" target="_blank">api/ratio_config</a>
-          <button class="copy-btn" data-target="url-ratio-short">Copy</button>
+          <button class="copy-btn" data-target="url-ratio-short">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
         </div>
       </div>
 
@@ -628,7 +693,10 @@ export function renderIndexHtml(manifest: Manifest): string {
         </div>
         <div class="url-row">
           <a class="url-code" id="url-ratio" href="./api/newapi/ratio_config-v1-base.json" target="_blank">api/newapi/ratio_config-v1-base.json</a>
-          <button class="copy-btn secondary" data-target="url-ratio">Copy</button>
+          <button class="copy-btn secondary" data-target="url-ratio">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
         </div>
       </div>
 
@@ -639,13 +707,19 @@ export function renderIndexHtml(manifest: Manifest): string {
         </div>
         <div class="url-row">
           <a class="url-code" id="url-prices" href="./api/prices.json" target="_blank">api/prices.json</a>
-          <button class="copy-btn secondary" data-target="url-prices">Copy</button>
+          <button class="copy-btn secondary" data-target="url-prices">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy
+          </button>
         </div>
       </div>
     </section>
 
     <div class="toolbar">
       <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
         <input id="q" type="search" placeholder="Search models, e.g. claude-opus-5-6, gpt-5.6, gemini..." />
         <span class="search-kbd">/</span>
       </div>
@@ -688,6 +762,11 @@ export function renderIndexHtml(manifest: Manifest): string {
         <button class="copy-btn secondary" id="load-more" type="button">Show all models</button>
       </div>
     </div>
+
+    <footer class="footer">
+      <span>newapi-pricing &middot; <a href="https://github.com/hedeqiang/newapi-pricing/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a></span>
+      <span><a href="./api/manifest.json" target="_blank">manifest.json</a> &middot; <a href="https://github.com/hedeqiang/newapi-pricing" target="_blank" rel="noreferrer">hedeqiang/newapi-pricing</a></span>
+    </footer>
   </div>
 
   <div class="toast" id="toast">Copied</div>
@@ -696,9 +775,11 @@ export function renderIndexHtml(manifest: Manifest): string {
     // Theme management (defaults to system preference, persisted in localStorage)
     const root = document.documentElement;
     const toggleBtn = document.getElementById("theme-toggle");
+    const SUN_SVG = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>Light';
+    const MOON_SVG = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Dark';
     function applyTheme(mode) {
       root.setAttribute("data-theme", mode);
-      toggleBtn.textContent = mode === "dark" ? "Light" : "Dark";
+      toggleBtn.innerHTML = mode === "dark" ? SUN_SVG : MOON_SVG;
     }
     const savedTheme = localStorage.getItem("np-theme");
     const systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { mergeAndCompile } from "./merge.js";
-import { renderIndexHtml } from "./site.js";
+import { renderFaviconSvg, renderIndexHtml } from "./site.js";
 import { fetchLiteLlm } from "./sources/litellm.js";
 import { fetchModelsDev } from "./sources/modelsDev.js";
 import { fetchOpenRouter } from "./sources/openrouter.js";
@@ -136,6 +136,7 @@ async function main(): Promise<void> {
     }),
     writeJson(join(DIST_DIR, "api", "manifest.json"), manifest),
     writeFile(join(DIST_DIR, "index.html"), renderIndexHtml(manifest), "utf8"),
+    writeFile(join(DIST_DIR, "favicon.svg"), renderFaviconSvg(), "utf8"),
     writeFile(join(DIST_DIR, ".nojekyll"), "", "utf8"),
   ]);
 

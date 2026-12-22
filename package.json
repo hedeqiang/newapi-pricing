@@ -2,6 +2,12 @@
   "name": "newapi-pricing",
   "version": "1.0.0",
   "description": "High-frequency multi-source LLM pricing feed for NewAPI (models.dev + OpenRouter + LiteLLM + local overrides)",
+  "license": "MIT",
+  "homepage": "https://hedeqiang.github.io/newapi-pricing/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hedeqiang/newapi-pricing.git"
+  },
   "type": "module",
   "private": true,
   "engines": {

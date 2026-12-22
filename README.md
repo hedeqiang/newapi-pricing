@@ -1,5 +1,10 @@
 # newapi-pricing
 
+[![Sync Pricing & Deploy Pages](https://github.com/hedeqiang/newapi-pricing/actions/workflows/sync-and-deploy.yml/badge.svg)](https://github.com/hedeqiang/newapi-pricing/actions/workflows/sync-and-deploy.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-18181b.svg)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-22%2B-3f3f46.svg)](https://nodejs.org/)
+[![Live Feed](https://img.shields.io/badge/Feed-Hourly%20Sync-16a34a.svg)](https://hedeqiang.github.io/newapi-pricing/)
+
 高频同步的多源 LLM 价格数据源，专为 **New API** 计费同步打造（100% 兼容 `tiered_expr` 计费表达式格式，每小时自动同步发布）。
 
 ## 在线地址
@@ -120,3 +125,9 @@ npm run validate
 ```bash
 npm run build:offline
 ```
+
+---
+
+## License
+
+[MIT](LICENSE) &copy; 2026 [hedeqiang](https://github.com/hedeqiang)
