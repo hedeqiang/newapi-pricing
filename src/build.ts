@@ -125,6 +125,8 @@ async function main(): Promise<void> {
 
   await Promise.all([
     writeJson(join(newapiDir, "ratio_config-v1-base.json"), ratioConfig),
+    // Extensionless alias matching New API's built-in "ratio_config" (/api/ratio_config) sync endpoint
+    writeJson(join(DIST_DIR, "api", "ratio_config"), ratioConfig),
     writeJson(join(DIST_DIR, "api", "prices.json"), {
       version: 1,
       generatedAt,

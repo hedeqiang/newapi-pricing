@@ -3,7 +3,11 @@
 高频同步的多源 LLM 价格数据源，专为 **NewAPI** 计费同步打造（100% 兼容 `ratio_config-v1-base.json` 的 `tiered_expr` 计费表达式格式）。
 
 - **在线面板**：`https://hedeqiang.github.io/newapi-pricing/`
-- **NewAPI 同步地址（直接填入 NewAPI 价格同步）**：
+- **NewAPI 同步地址（推荐，配合渠道同步端点直接选 `ratio_config`）**：
+  ```
+  https://hedeqiang.github.io/newapi-pricing/api/ratio_config
+  ```
+- **BaseLLM 兼容地址（Drop-in 替代 `ratio_config-v1-base.json`）**：
   ```
   https://hedeqiang.github.io/newapi-pricing/api/newapi/ratio_config-v1-base.json
   ```
